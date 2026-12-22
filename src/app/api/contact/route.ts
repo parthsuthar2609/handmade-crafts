@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { validateContact, type ContactField } from "@/lib/validation";
 import { sendContactEmail } from "@/lib/email";
+import { connectToDatabase, isDatabaseConfigured } from "@/lib/db";
+import { ContactMessageModel } from "@/models/ContactMessage";
 
 /**
  * LEARN: Route Handler.
@@ -21,12 +23,23 @@ export async function POST(request: Request) {
   }
 
   // 3. Validation passed, so these are non-empty strings.
-  const result = await sendContactEmail({
+  const input = {
     name: String(body.name).trim(),
     email: String(body.email).trim(),
     subject: String(body.subject).trim(),
     message: String(body.message).trim(),
-  });
+  };
+  const result = await sendContactEmail(input);
+
+  // Keep a copy, including messages whose email failed. A database problem must not block the form.
+  if (isDatabaseConfigured()) {
+    try {
+      await connectToDatabase();
+      await ContactMessageModel.create({ ...input, emailSent: result.ok });
+    } catch (saveError) {
+      console.error("Contact message not saved:", saveError);
+    }
+  }
 
   // 4. Report failures honestly so the user never sees "sent" for an email that wasn't.
   if (!result.ok) {

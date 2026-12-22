@@ -52,7 +52,16 @@ export async function priceOrder(lines: CheckoutLineInput[]): Promise<{ order?: 
     if (!product) return { error: "One of the items in your cart is no longer available." };
     if (!Number.isInteger(quantity) || quantity < 1) return { error: `Invalid quantity for ${product.name}.` };
     if (product.stock < quantity) return { error: `Only ${product.stock} of ${product.name} available.` };
-    priced.push({ productId: product.id, name: product.name, unitPrice: product.price, quantity, variant: line.variant });
+    // Keep only options that really exist on the product; this is stored with the order.
+    const variant: Record<string, string> = {};
+    for (const group of product.variants ?? []) {
+      const chosen = line.variant?.[group.name];
+      if (typeof chosen !== "string" || !group.options.includes(chosen)) {
+        return { error: `Please choose a ${group.name.toLowerCase()} for ${product.name}.` };
+      }
+      variant[group.name] = chosen;
+    }
+    priced.push({ productId: product.id, name: product.name, unitPrice: product.price, quantity, variant });
   }
 
   const subtotal = priced.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0);

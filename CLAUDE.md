@@ -6,7 +6,7 @@ Online store for handmade gifts (resin art, candles, sketches, bouquets, hampers
 
 ## Stack
 Next.js 16.4.6 (App Router, Cache Components, Partial Prefetching, Turbopack) · React 19 · TypeScript ·
-Tailwind CSS v4 · MongoDB via Mongoose (cart) · Nodemailer (contact form) · Lucide icons.
+Tailwind CSS v4 · MongoDB via Mongoose · Nodemailer (contact form) · Lucide icons.
 
 ## Commands
 | Task | Command |
@@ -15,13 +15,14 @@ Tailwind CSS v4 · MongoDB via Mongoose (cart) · Nodemailer (contact form) · L
 | Type check | `npx tsc --noEmit` |
 | Lint | `npm run lint` |
 | Production build | `npm run build` |
+| Copy products to MongoDB | `npm run db:seed` (Node 22.6+) |
 
 ## Structure
 ```
 CLAUDE.md, AGENTS.md, CHANGELOG.md
 .claude/            launch.json, skills/
 public/             logo.jpg, images/{categories,products,site}
-scripts/            generate-images.mjs (placeholder SVGs)
+scripts/            generate-images.mjs (placeholder SVGs), seed-products.mjs
 src/
   app/              routes
     page.tsx        home
@@ -37,19 +38,21 @@ src/
   hooks/            useProductFilters, useBodyScrollLock
   lib/              products (data access), filtering, cart, cart-store, cart-sync,
                     db, payments, email, validation, api-client
-  models/           Cart.ts (Mongoose)
+  models/           Cart, Product, Order, ContactMessage, Subscriber (Mongoose)
   types/            product, cart, filters
   utils/            cn, format
 ```
 
 ## How it fits together
-- **Catalogue:** `src/data/*` -> `src/lib/products.ts` -> pages. Pages should not import `data/products` directly.
+- **Catalogue:** MongoDB (or `src/data/products.ts` when the database is unset or empty) -> `src/lib/products.ts`
+  (cached, tag `products`) -> pages. Categories stay in code. Pages should not import `data/products` directly.
 - **Cart:** `CartContext` -> `lib/cart-store.ts` (localStorage) -> `lib/cart-sync.ts` -> `/api/cart` -> MongoDB.
   Without `MONGODB_URI` the cart stays local only.
 - **Checkout:** `/api/checkout` re-prices on the server. `createPaymentSession` in `lib/payments.ts` is not
   implemented, so no order can be paid yet.
 - **Contact:** `/api/contact` -> `lib/email.ts` (needs the `SMTP_*` and `CONTACT_INBOX_EMAIL` variables).
-- **Newsletter:** validated only; not sent to any provider.
+- **Newsletter:** saved to MongoDB; not sent to any provider.
+- **Saved records:** checkout saves `pending` orders; contact saves each message. No admin area or login yet.
 
 ## Rules
 - Environment variables are listed in `.env.example`. Never print or commit `.env.local`.

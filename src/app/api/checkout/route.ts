@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { connectToDatabase, isDatabaseConfigured } from "@/lib/db";
+import { OrderModel } from "@/models/Order";
 import {
   PaymentNotImplementedError,
   createPaymentSession,
@@ -7,6 +9,18 @@ import {
   type CheckoutLineInput,
 } from "@/lib/payments";
 import { validateCheckout, type CheckoutField } from "@/lib/validation";
+
+const CUSTOMER_FIELDS: CheckoutField[] = [
+  "email",
+  "firstName",
+  "lastName",
+  "address",
+  "city",
+  "state",
+  "postalCode",
+  "country",
+  "phone",
+];
 
 export async function POST(request: Request) {
   let body: { customer?: Partial<Record<CheckoutField, unknown>>; items?: CheckoutLineInput[] };
@@ -27,6 +41,26 @@ export async function POST(request: Request) {
   }
 
   const { isConfigured } = getPaymentConfig();
+
+  // Record the order as "pending". It is never marked paid here.
+  if (isDatabaseConfigured()) {
+    try {
+      await connectToDatabase();
+      const customer = Object.fromEntries(
+        CUSTOMER_FIELDS.map((field) => [field, String(body.customer?.[field] ?? "").trim().slice(0, 200)]),
+      );
+      await OrderModel.create({ ...order, customer });
+    } catch (saveError) {
+      console.error("Order not saved:", saveError);
+      // Never take payment for an order we have no record of.
+      if (isConfigured) {
+        return NextResponse.json(
+          { ok: false, message: "We couldn't save your order. You have not been charged — please try again." },
+          { status: 502 },
+        );
+      }
+    }
+  }
   if (!isConfigured) {
     return NextResponse.json(
       {
