@@ -1,0 +1,143 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens — soft lavender system.
+ * The default Tailwind palette is removed on purpose; only these brand colours exist.
+ * `black` is the deep plum "ink" used for text and primary buttons.
+ */
+@theme {
+  --color-*: initial;
+  --color-black: #2b1d42; /* plum ink: text, primary buttons */
+  --color-white: #ffffff;
+  --color-mist: #f5f0fd; /* lavender mist: section backgrounds, image wells */
+  --color-graphite: #5e4f78; /* muted plum: secondary text */
+  --color-line: #e5daf5; /* lavender border */
+  --color-lavender: #b89de6; /* signature lavender accent */
+  --color-lavender-soft: #ece3fa; /* tinted surfaces, chips */
+  --color-lavender-deep: #7a56b8; /* hover/active accent, badges */
+  --color-plum: #4a2f73; /* dark accent sections */
+  --color-blush: #fbeaf2; /* soft pink companion tint */
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-cormorant), ui-serif, Georgia, serif;
+
+  --text-eyebrow: 0.75rem;
+  --text-eyebrow--letter-spacing: 0.2em;
+  --text-eyebrow--line-height: 1rem;
+
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-fade-up: fade-up 0.6s var(--ease-soft) both;
+  --animate-slide-in-right: slide-in-right 0.35s var(--ease-soft) both;
+  --animate-slide-in-left: slide-in-left 0.35s var(--ease-soft) both;
+  --animate-fade-in: fade-in 0.25s ease-out both;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes slide-in-right {
+    from {
+      transform: translateX(100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+  @keyframes slide-in-left {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-white font-sans text-black antialiased;
+    /* Never let a wide element push the page sideways on phones (clip keeps the sticky header working) */
+    overflow-x: clip;
+    background-image: radial-gradient(60rem 30rem at 100% 0%, var(--color-lavender-soft), transparent 70%);
+    background-repeat: no-repeat;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-medium tracking-tight;
+    text-wrap: balance;
+  }
+
+  ::selection {
+    @apply bg-lavender text-black;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-lavender-deep;
+  }
+
+  input,
+  select,
+  textarea {
+    @apply text-base;
+  }
+}
+
+@layer components {
+  .eyebrow {
+    @apply text-eyebrow font-medium uppercase text-lavender-deep;
+  }
+
+  .field {
+    @apply block w-full rounded-none border border-line bg-white px-4 py-3 text-black transition-colors duration-200 placeholder:text-graphite/60 hover:border-graphite focus:border-lavender-deep focus:outline-none;
+  }
+
+  .field[aria-invalid="true"] {
+    @apply border-black border-2;
+  }
+
+  .prose-legal h2 {
+    @apply mt-12 mb-4 text-2xl md:text-3xl;
+  }
+  .prose-legal p,
+  .prose-legal li {
+    @apply leading-relaxed text-graphite;
+  }
+  .prose-legal p + p {
+    @apply mt-4;
+  }
+  .prose-legal ul {
+    @apply mt-4 list-disc space-y-2 pl-5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
