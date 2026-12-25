@@ -14,8 +14,7 @@ const lineSchema = new Schema(
 
 const orderSchema = new Schema(
   {
-    // "paid" must only ever be set by a verified payment webhook.
-    status: { type: String, enum: ["pending", "paid", "shipped", "cancelled"], default: "pending", index: true },
+    status: { type: String, enum: ["pending", "shipped", "cancelled"], default: "pending", index: true },
     customer: { type: Map, of: String, required: true },
     lines: { type: [lineSchema], required: true },
     subtotal: { type: Number, required: true },
@@ -25,6 +24,11 @@ const orderSchema = new Schema(
   },
   { timestamps: true },
 );
+
+// Indexes keep the dashboard's lookups fast as orders grow.
+orderSchema.index({ createdAt: -1 });
+orderSchema.index({ "customer.email": 1 });
+orderSchema.index({ "lines.productId": 1 });
 
 export type OrderDocument = InferSchemaType<typeof orderSchema>;
 

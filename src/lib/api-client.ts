@@ -2,8 +2,8 @@ export interface ApiResult<TErrors = Record<string, string>> {
   ok: boolean;
   message: string;
   errors?: TErrors;
-  /** Returned by /api/checkout when a payment provider session was created */
-  redirectUrl?: string;
+  /** Returned by /api/checkout: short order number to quote to the customer */
+  reference?: string;
 }
 
 /** POSTs JSON to an internal route handler and normalises the response. */
@@ -19,7 +19,7 @@ export async function postJson<TErrors = Record<string, string>>(url: string, bo
       ok: response.ok && data.ok !== false,
       message: data.message ?? (response.ok ? "Success." : "Something went wrong. Please try again."),
       errors: data.errors,
-      redirectUrl: data.redirectUrl,
+      reference: data.reference,
     };
   } catch {
     return { ok: false, message: "Network error. Please check your connection and try again." };

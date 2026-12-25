@@ -1,8 +1,9 @@
 "use client";
 
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { useState, type ChangeEvent, type FormEvent } from "react";
-import { AlertCircle, Lock, ShoppingBag } from "lucide-react";
+import { AlertCircle, ShoppingBag } from "lucide-react";
 import { OrderSummary } from "@/components/cart/OrderSummary";
 import { Button, ButtonLink } from "@/components/common/Button";
 import { EmptyState } from "@/components/common/EmptyState";
@@ -29,17 +30,21 @@ const initialValues: Record<CheckoutField | "apartment", string> = {
   phone: "",
 };
 
-type Status = "idle" | "submitting" | "blocked" | "error";
+type Status = "idle" | "submitting" | "placed" | "error";
 
 export function CheckoutForm() {
-  const { items, isHydrated } = useCart();
+  const { items, isHydrated, clearCart } = useCart();
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState<FieldErrors<CheckoutField>>({});
   const [touched, setTouched] = useState<Partial<Record<CheckoutField, boolean>>>({});
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState("");
+  const router = useRouter();
 
   if (!isHydrated) return <CartSkeleton />;
+
+  // Checked before the empty cart, because placing the order empties it.
+  if (status === "placed") return <p role="status" className="text-center text-graphite">Order placed. Taking you to the next page…</p>;
 
   if (items.length === 0) {
     return (
@@ -82,16 +87,16 @@ export function CheckoutForm() {
       items: items.map((item) => ({ productId: item.productId, quantity: item.quantity, variant: item.variant })),
     });
 
+    setMessage(result.message);
     if (result.ok) {
-      // A configured payment provider returns a redirect URL to its hosted payment page.
-      if (result.redirectUrl) {
-        window.location.assign(result.redirectUrl);
-        return;
-      }
+      setStatus("placed");
+      clearCart();
+      // replace(), so the Back button doesn't return to the submitted form.
+      router.replace(`/thank-you?order=${result.reference ?? ""}`);
+      return;
     }
     if (result.errors) setErrors(result.errors);
-    setMessage(result.message);
-    setStatus(result.errors ? "error" : "blocked");
+    setStatus("error");
   }
 
   const fieldError = (name: CheckoutField) => (touched[name] ? errors[name] : undefined);
@@ -137,30 +142,18 @@ export function CheckoutForm() {
           </div>
         </fieldset>
 
-        <fieldset>
-          <legend className="mb-4 font-display text-3xl">Payment</legend>
-          <div className="flex gap-4 border border-line bg-mist p-5 text-sm text-graphite">
-            <Lock className="mt-0.5 size-4 shrink-0 text-black" aria-hidden />
-            <p>
-              You&apos;ll be redirected to our secure payment partner to complete your purchase. Card details are never
-              entered or stored on this site.
-            </p>
-          </div>
-        </fieldset>
-
         {message && (
           <div id="checkout-message" role="alert" className="flex gap-3 border-2 border-black p-5 text-sm">
             <AlertCircle className="mt-0.5 size-5 shrink-0" aria-hidden />
             <div>
-              <p className="font-medium">{status === "blocked" ? "Order not placed" : "Please check your details"}</p>
+              <p className="font-medium">Order not placed</p>
               <p className="mt-1 text-graphite">{message}</p>
             </div>
           </div>
         )}
 
         <Button type="submit" size="lg" fullWidth disabled={status === "submitting"}>
-          <Lock className="size-3.5" aria-hidden />
-          {status === "submitting" ? "Processing…" : "Continue to payment"}
+          {status === "submitting" ? "Placing order…" : "Place order"}
         </Button>
       </form>
 

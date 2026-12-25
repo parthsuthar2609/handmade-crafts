@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Mail, MapPin, Phone } from "lucide-react";
+import { Lock, Mail, MapPin, Phone } from "lucide-react";
+import { ButtonLink } from "@/components/common/Button";
 import { Container } from "@/components/common/Container";
 import { Logo } from "@/components/common/Logo";
 import { NewsletterForm } from "@/components/common/NewsletterForm";
@@ -84,7 +85,7 @@ export function Footer() {
           <p>
             © <CopyrightYear /> {name}. All rights reserved.
           </p>
-          <ul className="flex flex-wrap gap-x-6 gap-y-2">
+          <ul className="flex flex-wrap items-center gap-x-6 gap-y-3">
             <li>
               <Link href="/privacy-policy" className="hover:text-black">
                 Privacy
@@ -99,6 +100,11 @@ export function Footer() {
               <Link href="/shipping-policy" className="hover:text-black">
                 Shipping
               </Link>
+            </li>
+            <li>
+              <ButtonLink href="/admin" variant="secondary" size="sm">
+                <Lock className="size-3.5" aria-hidden /> Admin login
+              </ButtonLink>
             </li>
           </ul>
         </div>

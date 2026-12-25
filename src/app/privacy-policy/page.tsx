@@ -17,9 +17,6 @@ export default function PrivacyPolicyPage() {
         <li>Your email address, if you subscribe to our newsletter.</li>
         <li>Basic, anonymised usage data that helps us improve the site.</li>
       </ul>
-      <p>
-        Payment details are handled directly by our payment provider and are never stored on our servers.
-      </p>
       <h2>How we use your information</h2>
       <ul>
         <li>To process and deliver your orders and keep you updated about them.</li>
@@ -33,7 +30,7 @@ export default function PrivacyPolicyPage() {
       </p>
       <h2>Sharing your information</h2>
       <p>
-        We share only what is necessary with trusted partners such as payment processors and shipping carriers to fulfil
+        We share only what is necessary with trusted partners such as shipping carriers to fulfil
         your order. We never sell your personal data.
       </p>
       <h2>Your rights</h2>
