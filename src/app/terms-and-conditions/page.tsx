@@ -21,15 +21,15 @@ export default function TermsPage() {
         All products are handmade. Natural variations in size, colour, glaze, grain and texture are part of each piece and
         are not considered defects. Product photos are representative.
       </p>
-      <h2>3. Pricing and payment</h2>
+      <h2>3. Pricing and orders</h2>
       <p>
-        Prices are shown in {siteConfig.currency} and may change without notice. An order is only confirmed once payment has
-        been successfully processed by our payment provider and you receive a confirmation email.
+        Prices are shown in {siteConfig.currency} and may change without notice. An order is confirmed once we have
+        contacted you to confirm it.
       </p>
       <h2>4. Availability</h2>
       <p>
-        Many items are made in small quantities. If an item becomes unavailable after you order, we will contact you and
-        offer a full refund.
+        Many items are made in small quantities. If an item becomes unavailable after you order, we will contact you to
+        offer a replacement or cancel the order.
       </p>
       <h2>5. Shipping and returns</h2>
       <p>Shipping and returns are governed by our Shipping Policy and Return Policy.</p>
@@ -40,7 +40,7 @@ export default function TermsPage() {
       </p>
       <h2>7. Limitation of liability</h2>
       <p>
-        To the extent permitted by law, our liability for any order is limited to the amount paid for that order.
+        To the extent permitted by law, our liability for any order is limited to the value of that order.
       </p>
       <h2>8. Contact</h2>
       <p>Questions about these terms can be sent to {siteConfig.contact.email}.</p>

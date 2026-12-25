@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, Lock, ShoppingBag } from "lucide-react";
-import { ButtonLink } from "@/components/common/Button";
+import { ArrowLeft, Download, ShoppingBag } from "lucide-react";
+import { Button, ButtonLink } from "@/components/common/Button";
 import { EmptyState } from "@/components/common/EmptyState";
 import { useCart } from "@/context/CartContext";
+import { downloadCartInvoice } from "@/lib/cart-invoice";
 import { CartLineItem } from "./CartLineItem";
 import { OrderSummary } from "./OrderSummary";
 
@@ -28,7 +29,7 @@ export function CartSkeleton() {
 }
 
 export function CartView() {
-  const { items, isHydrated, clearCart } = useCart();
+  const { items, isHydrated, clearCart, subtotal, shipping, total } = useCart();
 
   if (!isHydrated) return <CartSkeleton />;
 
@@ -68,9 +69,12 @@ export function CartView() {
         <div className="lg:sticky lg:top-28">
           <OrderSummary>
             <ButtonLink href="/checkout" size="lg" fullWidth>
-              <Lock className="size-3.5" aria-hidden /> Proceed to checkout
+              Proceed to checkout
             </ButtonLink>
-            <p className="mt-4 text-center text-xs text-graphite">Secure checkout · 30-day returns</p>
+            <Button variant="secondary" fullWidth className="mt-3" onClick={() => downloadCartInvoice(items, { subtotal, shipping, total })}>
+              <Download className="size-3.5" aria-hidden /> Download invoice
+            </Button>
+            <p className="mt-4 text-center text-xs text-graphite">30-day returns</p>
           </OrderSummary>
         </div>
       </div>

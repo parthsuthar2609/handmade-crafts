@@ -30,7 +30,7 @@ export default function ReturnPolicyPage() {
       </p>
       <h2>Refunds</h2>
       <p>
-        Refunds are issued to the original payment method within 5–10 business days of receiving your return. Original
+        We arrange refunds with you directly within 5–10 business days of receiving your return. Original
         shipping costs are non-refundable unless the item arrived damaged or faulty.
       </p>
       <h2>Exchanges</h2>

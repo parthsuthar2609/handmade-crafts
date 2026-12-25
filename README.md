@@ -57,7 +57,7 @@ src/
 ├── context/CartContext.tsx # Global cart
 ├── data/                   # products.ts, categories.ts, filters.ts, faq.ts, content.ts (mock data)
 ├── hooks/                  # useProductFilters (URL-synced filters), useBodyScrollLock
-├── lib/                    # products (data access), filtering, cart, cart-store, payments, validation, api-client
+├── lib/                    # products (data access), filtering, cart, cart-store, order-pricing, validation, api-client
 ├── types/                  # Product, Cart, Filter types
 └── utils/                  # cn, format (price/date/url)
 ```
@@ -75,14 +75,10 @@ src/
 | Home/about copy, testimonials, FAQ | `src/data/content.ts`, `src/data/faq.ts` |
 | Policy pages | `src/app/*-policy/page.tsx`, `src/app/terms-and-conditions/page.tsx` (templates — have them reviewed) |
 
-## Checkout & payments
+## Checkout
 
-`/checkout` validates the form on the client and again in `POST /api/checkout`, which also re-prices the cart from the
-catalogue (client prices are never trusted). **No order is ever marked paid by the storefront.** Until a gateway is
-configured, the API answers `503 payment_not_configured` and the UI tells the customer the order was not placed.
-
-To go live: set `PAYMENT_PROVIDER` and `PAYMENT_SECRET_KEY`, implement `createPaymentSession` in `src/lib/payments.ts`
-(e.g. a Stripe Checkout Session returning its URL), and confirm payment via the provider's webhook before fulfilment.
+`/checkout` validates the form on the client and again in `POST /api/checkout`, which re-prices the cart from the
+catalogue (client prices are never trusted) and saves the order in MongoDB. No online payment is taken.
 
 ## Forms
 

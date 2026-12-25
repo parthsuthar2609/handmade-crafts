@@ -38,10 +38,6 @@ export function OrderSummary({ children, title = "Order summary" }: { children?:
           <dt className="text-graphite">Shipping</dt>
           <dd>{shipping === 0 ? "Free" : formatPrice(shipping)}</dd>
         </div>
-        <div className="flex justify-between">
-          <dt className="text-graphite">Taxes</dt>
-          <dd className="text-graphite">Calculated at payment</dd>
-        </div>
         <div className="flex items-baseline justify-between border-t border-line pt-4">
           <dt className="font-medium">Total</dt>
           <dd className="font-display text-3xl">{formatPrice(total)}</dd>
